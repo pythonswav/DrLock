@@ -150,6 +150,49 @@ static const uint8_t glyph_C[5] =
 static const uint8_t glyph_K[5] =
     {0x7F, 0x08, 0x14, 0x22, 0x41};
 
+static const uint8_t glyph_0[5] = {0x3E, 0x51, 0x49, 0x45, 0x3E};
+static const uint8_t glyph_1[5] = {0x00, 0x42, 0x7F, 0x40, 0x00};
+static const uint8_t glyph_2[5] = {0x42, 0x61, 0x51, 0x49, 0x46};
+static const uint8_t glyph_3[5] = {0x21, 0x41, 0x45, 0x4B, 0x31};
+static const uint8_t glyph_4[5] = {0x18, 0x14, 0x12, 0x7F, 0x10};
+static const uint8_t glyph_5[5] = {0x27, 0x45, 0x45, 0x45, 0x39};
+static const uint8_t glyph_6[5] = {0x3C, 0x4A, 0x49, 0x49, 0x30};
+static const uint8_t glyph_7[5] = {0x01, 0x71, 0x09, 0x05, 0x03};
+static const uint8_t glyph_8[5] = {0x36, 0x49, 0x49, 0x49, 0x36};
+static const uint8_t glyph_9[5] = {0x06, 0x49, 0x49, 0x29, 0x1E};
+
+static const uint8_t glyph_A[5] = {0x7E, 0x11, 0x11, 0x11, 0x7E};
+static const uint8_t glyph_B[5] = {0x7F, 0x49, 0x49, 0x49, 0x36};
+
+static const uint8_t glyph_STAR[5] = {0x14, 0x08, 0x3E, 0x08, 0x14};
+static const uint8_t glyph_HASH[5] = {0x14, 0x7F, 0x14, 0x7F, 0x14};
+
+static const uint8_t *get_glyph(char c)
+{
+    switch (c) {
+        case '0': return glyph_0;
+        case '1': return glyph_1;
+        case '2': return glyph_2;
+        case '3': return glyph_3;
+        case '4': return glyph_4;
+        case '5': return glyph_5;
+        case '6': return glyph_6;
+        case '7': return glyph_7;
+        case '8': return glyph_8;
+        case '9': return glyph_9;
+
+        case 'A': return glyph_A;
+        case 'B': return glyph_B;
+        case 'C': return glyph_C;
+        case 'D': return glyph_D;
+
+        case '*': return glyph_STAR;
+        case '#': return glyph_HASH;
+
+        default: return NULL;
+    }
+}
+
 
 static void draw_glyph(
     int x,
@@ -348,6 +391,28 @@ esp_err_t display_show_test(void)
     x += 12;
 
     draw_glyph(x, y, glyph_K, 2);
+
+    return flush();
+}
+
+esp_err_t display_show_text(const char *text)
+{
+    memset(framebuffer, 0, sizeof(framebuffer));
+
+    int x = 4;
+    const int y = 27;
+
+    while (*text && x < 123) {
+
+        const uint8_t *glyph = get_glyph(*text);
+
+        if (glyph != NULL) {
+            draw_glyph(x, y, glyph, 1);
+        }
+
+        x += 6;
+        text++;
+    }
 
     return flush();
 }
